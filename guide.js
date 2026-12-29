@@ -116,6 +116,7 @@ function tripLink(){
  const u=new URL(location.href);u.search='';u.hash=location.hash.startsWith('#day-')?location.hash:'';
  if(field('group').value!==defaultGroup)u.searchParams.set('group',field('group').value);
  if(params.get('transfer')==='no')u.searchParams.set('transfer','no');
+ if(params.get('season')==='june')u.searchParams.set('season','june');
  rows.forEach(([key,,,price],i)=>{if(val(key)!==([4,5].includes(i)?taxi()[i-4]:price))u.searchParams.set(key,val(key))});
  return u.href;
 }

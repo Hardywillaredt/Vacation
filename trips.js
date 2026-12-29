@@ -140,3 +140,41 @@ const options = {
     ]
   }
 };
+
+// Keep the listed group departure available at existing links. The June route is a private proposal.
+if(params.get('season')==='june'){
+  const hike=options.chamonix;
+  const [arvouin,cordon,...rest]=hike.stages;
+  options.chamonix={
+    ...hike,
+    festival:true, duration:15, rate:null, style:'Private hike proposal',
+    label:'Annecy + Chamonix', title:'Annecy & the cheese hike', subtitle:'French Alps · June 12–26, 2027',
+    summary:'Spend a week at the Annecy International Animation Film Festival, then walk from pasture to dairy in the French Alps. The festival dates are confirmed. The June 21–25 hike needs a private booking.',
+    sleep:'14 nights · 8 in Annecy, 2 in Chamonix, 4 on tour', bags:'Confirm with guide',
+    dates:'The festival runs June 13–19. Staying through Saturday leaves Sunday for the journey to Chamonix and a full night’s rest before the first climb. For a shorter trip, arrive June 16 and catch the final three days.',
+    before:[
+      ['Sat, Jun 12','Arrive in Annecy','From Geneva Airport, take a coach or train to Annecy. Stay near the old town or Bonlieu for eight nights, checking out Sunday, June 20. Look for a flexible rate while the hike is pending.',
+        [['Getting to Annecy','https://en.lac-annecy.com/practical/how-to-get-there/'],['Festival lodging','https://www.annecyfestival.com/en/take-part/handy-info/accommodation']]],
+      ['Jun 13–16','Festival opening & short films','Start with a shorts programme and a feature. Look for the 2027 tribute to Colombian animation. For several days of screenings, check Festival accreditation. Single tickets cover selected screenings.',
+        [['Annecy 2027 announcement','https://www.annecyfestival.com/en/news/destination-annecy-2027'],['Passes & tickets','https://www.annecyfestival.com/en/take-part/accreditations/general-public']]],
+      ['Jun 17–19','Final screenings by the lake','Save time for a walk along the lake and an evening screening on Le Pâquier if the programme allows. Pick specific films when the 2027 schedule appears. Spend Saturday night in Annecy.',
+        [['Festival programme','https://www.annecyfestival.com/en']]],
+      ['Sun, Jun 20','Annecy to Chamonix','Aim for a morning bus from the station at 3 place de la Gare. The fastest listed trip takes about 1 hour 10 minutes. Check the Sunday timetable and drop-off. Leave the afternoon free to check in and ask about the guides’ usual 6 pm briefing.',
+        [['Annecy to Chamonix buses','https://www.flixbus.com/bus-routes/bus-annecy-chamonix']]]
+    ],
+    stages:[cordon,arvouin,...rest],
+    hikeStart:'Request a Monday start at the guides’ office, 190 place de l’Église. The standard tour meets at 7:30 am. The goat farm normally runs visits Tuesday through Saturday, so this plan puts Cordon first and Lac d’Arvouin on Tuesday. Ask the guide to confirm the order, farm visits and a lower route if snow blocks Lac de Mya.',
+    after:[
+      ['Fri, Jun 25','Return to Chamonix','Collect bags after the Beaufort tasting and the drive back. Stay in Chamonix overnight so the return from the mountains doesn’t dictate your flight time.'],
+      ['Sat, Jun 26','Depart for Geneva','Allow time for the airport shuttle and check-in. Confirm the pickup point and travel time before choosing a flight.']
+    ],
+    lodging:'Plan for 14 nights. Book eight in Annecy (June 12–20) and two separate nights in Chamonix (June 20 and 25). Ask the guides to include the four nights of June 21–24 in double or twin hotel rooms.',
+    meals:'Plan your own meals during the festival and in Chamonix. Request the standard tour’s meal arrangement from lunch on Monday through lunch on Friday, including picnic lunches and a tasting each day.',
+    baggage:'Ask whether the private van will carry one soft bag of up to 15 kg per hiker between hotels. If you bring extra luggage to Annecy, ask your Chamonix hotel about storage during the hike.',
+    travel:'Book the Annecy bus and Geneva airport connections separately. Ask the guides to include the drives between valleys and the Friday return to Chamonix. Confirm the final route and equipment list before leaving.',
+    pricing:'The only listed group start is September 13. For June 21–25, ask Chamonix Guides for a private price covering the guide, hotel rooms, meals, tastings and transfers. Confirm the route and availability before paying for nonrefundable travel.',
+    extras:'Add ten nights outside the hike, festival admission, meals off tour, flights, buses, drinks, fees and insurance. Check the guides’ repatriation insurance requirement.',
+    booking:'https://www.chamonix-guides.com/en/contact-us',
+    links:[['Lac de Mya conditions','https://www.lesarcs.com/en/le-lac-de-mya'],...hike.links]
+  };
+}

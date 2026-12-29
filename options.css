@@ -10,6 +10,21 @@
 .compact .intro{padding:152px 0 58px}
 .compact h1{font-size:clamp(56px,6.2vw,94px);max-width:94%;line-height:1.03}
 .compact .intro p{max-width:640px}
+.seasons{display:flex;border:1px solid #ffffffa6;background:#102d29ba;border-radius:24px;overflow:hidden;margin-top:26px;max-width:100%}
+.seasons a{display:flex;align-items:center;justify-content:center;padding:12px 18px;font-size:14px;line-height:1.25;text-align:center;font-weight:650;text-decoration:none}
+.seasons a:hover{color:white;text-decoration:underline}
+.seasons [aria-current],.seasons [aria-current]:hover{background:var(--sand);color:var(--pine)}
+.seasons a:focus-visible{outline-offset:-4px}
+.calendar{list-style:none;padding:0;margin:32px 0 48px}
+.calendar li{display:grid;grid-template-columns:145px 1fr;gap:18px;padding:24px 0;border-left:none;border-top:1px solid var(--rule);break-inside:avoid}
+.calendar li:before{content:none}
+.calendar li:last-child{border-bottom:1px solid var(--rule)}
+.calendar li>span{color:var(--rust);font-size:13px;text-transform:uppercase;letter-spacing:.06em;font-weight:700;padding-top:5px}
+.calendar h3{font-size:26px;letter-spacing:-.025em}
+.calendar p{margin-top:8px;max-width:710px}
+.calendar .actions{border:0;padding:12px 0 0;color:var(--rust)}
+#inquiry{gap:6px;font-size:14px}
+#inquiry:hover{color:#fbd3ab}
 .compact{overflow:clip}
 .compact #scenery[src$="arvouin.webp"]{width:128%;object-position:50% 69%}
 @media(max-width:850px){
@@ -82,6 +97,9 @@
 .comparison+#budget{padding:24px}
 }
 @media(max-width:680px){
+.calendar li{grid-template-columns:1fr;gap:8px;padding:18px 0}
+.calendar h3{font-size:23px}
+.seasons a{padding:11px 6px;font-size:13px;flex:1;text-wrap:balance}
 .compact .intro{padding:119px 0 42px}
 .compact h1{font-size:clamp(42px,10vw,60px)}
 .alternative .section{padding-block:46px}
@@ -99,6 +117,13 @@
 .alternative .columns>*+*{margin-top:36px}
 }
 @media print{
+.seasons{display:none}
+.calendar+.kicker{break-before:page}
+.calendar{margin:12px 0}
+.calendar li{grid-template-columns:86px 1fr;gap:8px;padding:9px 0}
+.calendar li>span,.calendar .actions a{font-size:9pt}
+.calendar h3{font-size:14pt}
+.calendar .actions{padding-top:4px}
 .tripbar,.stage-head,.backtop,.stage summary svg{display:none}
 .alternative .compact{min-height:0}
 .compact .intro,.alternative .section,.comparison+#budget{padding:0}
