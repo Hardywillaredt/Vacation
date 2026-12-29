@@ -56,7 +56,7 @@ all('#days button').forEach((b,i)=>b.onclick=()=>{
  showDay(i);history.replaceState(null,'','#day-'+(i+1));centerDay();
  if ($('#days').getBoundingClientRect().top<0)$('#days').scrollIntoView({block:'start'});
 });
-function deepLink(){if(location.hash.startsWith('#day-')){showDay(dayIndex());centerDay();$('#days').scrollIntoView()}}
+function deepLink(){if($('#days') && location.hash.startsWith('#day-')){showDay(dayIndex());centerDay();$('#days').scrollIntoView()}}
 window.addEventListener('load',deepLink);window.addEventListener('hashchange',deepLink);
 const scenes=[['braies','Lago di Braies'],['sennes','Sennes plateau'],['lagazuoi','View from Lagazuoi'],['morning','Lago di Braies']];
 let scene=0;
@@ -99,6 +99,7 @@ form.oninput=e=>{if(e.target.name==='group'){[field('start').value,field('finish
 form.onchange=e=>{if(e.target.type==='number')e.target.value=val(e.target.name);update()};
 form.onreset=()=>setTimeout(update,0);form.onsubmit=e=>e.preventDefault();update();
 function tripLink(){
+ if(document.body.classList.contains('alternative'))return location.href;
  const u=new URL(location.href);u.search='';u.hash=location.hash.startsWith('#day-')?location.hash:'';
  if(field('group').value!=='2')u.searchParams.set('group',field('group').value);
  rows.forEach(([key,,,price],i)=>{if(val(key)!==([4,5].includes(i)?taxi()[i-4]:price))u.searchParams.set(key,val(key))});
