@@ -1,4 +1,5 @@
-// Published sample itineraries. Stage format: route, km, meters up, hours, overnight, walking notes.
+// Stage format: route, km, meters up, hours, overnight, walking notes, optional tasting stop.
+const cheeseTour = 'https://www.chamonix-guides.com/en/activities/details/premium-hiking-tour-aoc-cheeses';
 const options = {
   comfort: {
     label: 'Comfort huts', title: 'Heart of the Dolomites', subtitle: 'Comfort · Altitude Montblanc',
@@ -97,6 +98,45 @@ const options = {
       ['Pralongià to San Cassiano','12.9','683','5–6','San Cassiano','Cross the grassy ridge between villages and stop at a mountain restaurant. The optional Setsas summit detour adds about three hours.'],
       ['Lagazuoi & wartime paths','16.9','1,253','6–8','San Cassiano','Climb the valley toward Lagazuoi and its wartime remains. A bus to Passo Falzarego and a cable car offer a shorter day. Return by bus for the last evening.'],
       ['Transfer to Venice','','','','Trip ends','After breakfast, take the included private taxi from San Cassiano to Venice. Confirm your drop-off point and timing before booking onward travel.']
+    ]
+  },
+  chamonix: {
+    label:'Chamonix cheese hike', title:'The Chamonix cheese hike', region:'French Alps',
+    subtitle:'France · Tour of AOC Cheeses · Sep 2027',
+    provider:'Chamonix Guides', url:cheeseTour, booking:cheeseTour+'#activity-section-booking',
+    photo:'arvouin', caption:'A cow grazing above Lac d’Arvouin on the first day’s route in Haute-Savoie',
+    summary:'Walk through the pastures above Lac d’Arvouin, cross the slopes facing Mont Blanc and taste a different local cheese each day. A guide leads the walks and a minibus connects the valleys.',
+    walking:5, distance:'54.3 km', climb:'4,145 m', style:'Guided', currency:'EUR', rate:1500,
+    sleep:'4 nights in 3- or 4-star hotels', bags:'15 kg soft bag included',
+    dates:'The group calendar lists September 13–17, 2027. Arrive in Chamonix on Sunday, September 12 for the optional 6 pm briefing. Meet your English- and French-speaking guide at 7:30 am on Monday at the Compagnie des Guides office, 190 place de l’Église.',
+    difficulty:'The guides rate this walk 3 out of 5 and recommend being ready for 5–7 hours on foot on consecutive days. The five walks total about 34 miles and 13,600 feet of climbing. Day 4 has the most ascent. Routes can change with mountain conditions.',
+    lodging:'Four nights in double or twin rooms at three- or four-star hotels. Ask the guides for hotel names and bed arrangements. Book your own room in Chamonix before the tour and for any extra nights afterward.',
+    meals:'The fare covers the farm and dairy visits, picnic lunches, dinners and breakfasts from Monday lunch through Friday lunch. The group shares a set menu. Tell the guides about dietary needs and allergies when registering.',
+    baggage:'Pack one soft travel bag per person, up to 15 kg (33 lb). The guides arrange luggage transfers and transport between walks. Carry lunch, rain gear, warm layers and at least two liters of water in your daypack.',
+    travel:'Geneva Airport has direct buses to Chamonix. On Friday the group returns to the guides’ office, where luggage arrives in the late afternoon. Leave late that evening or stay until Saturday to avoid a tight connection.',
+    pricing:'The 2027 group fare is €1,500 per person sharing a room. The operator confirms a departure once at least four people have signed up by its deadline. Smaller parties can join a group. Check availability and departure confirmation before booking flights.',
+    extras:'Budget separately for travel to Chamonix, extra hotel nights, drinks, booking fees and mandatory repatriation insurance. Private departures have separate pricing.',
+    links:[
+      ['Meeting point','https://en.chamonix.com/activities/professionnels-de-la-montagne/compagnie-des-guides-de-chamonix'],
+      ['Getting to Chamonix','https://en.chamonix.com/plan-my-stay/usual-information-services/how-to-get-here'],
+      ['Geneva airport shuttles','https://en.chamonix.com/taxis-shuttles-and-vtc']
+    ],
+    stages:[
+      ['Lac d’Arvouin & the Chablais','9.6','810',null,'Hotel · night 1 of 4',
+        'Climb past the Chalets de Resse to the Col de Serpentin, then drop down to Lac d’Arvouin. Loop back via the Tête de la Maisonnette. At the Chèvrerie des Thoules, taste goat cheeses made with milk from the pastures you just crossed.',
+        {down:'775', cheese:'Chevrotin & goat cheeses', place:'Lac d’Arvouin', farm:'Chèvrerie des Thoules', url:'https://www.fromagesdesavoie.fr/producteurs/la-chevrerie-des-thoules/'}],
+      ['Cordon & the Bénés plateau','12.6','925',null,'Hotel · night 2 of 4',
+        'Look across the Arve Valley toward Mont Blanc from Cordon. Climb toward the little shepherd’s hut below Croisse Baulet, cross the Bénés plateau and descend from Tête Noire straight to the Abérieux dairy farm for Tomme de Savoie.',
+        {down:'865', cheese:'Tomme de Savoie', place:'Cordon, Haute-Savoie', farm:'Ferme de l’Abérieux', url:'https://explore.cordon.fr/fr/activites/la-ferme-de-laberieux'}],
+      ['Beauregard plateau','9.3','335',null,'Hotel · night 3 of 4',
+        'The gentlest walk starts at Col de la Croix Fry. Follow the paths through the plateau’s pastures and peat bogs to Ferme de Lorette. Try Reblochon and Raclette side by side before returning to the pass in the afternoon.',
+        {down:'340', cheese:'Reblochon & Raclette', place:'Col de la Croix Fry', farm:'Ferme de Lorette', url:'https://www.laclusaz.com/en/agenda/visit-of-lorettes-farm/'}],
+      ['Mont Colombier from Aillon-le-Jeune','13.1','1,155',null,'Hotel · night 4 of 4',
+        'Start in the forest and climb into open country for views across the Bauges. The descent on the far side is nearly as long as the climb. Back in Aillon-le-Jeune, taste Tome des Bauges where the dairy turns local raw milk into cheese.',
+        {down:'1,120', cheese:'Tome des Bauges', place:'Mont Colombier, Aillon-le-Jeune', farm:'Fromagerie du Val d’Aillon', url:'https://www.tome-des-bauges.com/aillon-le-jeune/fromagerie/fruitiere-coeur-des-bauges-fromagerie-du-val-d-aillon.html'}],
+      ['Les Chapieux to Ville des Glaciers','9.7','920',null,'Finish in Chamonix · no hotel included',
+        'Follow part of the Tour du Mont Blanc in reverse from Les Chapieux. Climb past the Chalet du Petit Mont-Blanc to Lac de Mya, then descend below the Col des Fours. Taste Beaufort at a mountain farm in Ville des Glaciers before the drive back to Chamonix.',
+        {down:'715', cheese:'Beaufort', place:'Ville des Glaciers, Bourg-Saint-Maurice', farm:'Beaufort at Ville des Glaciers', url:'https://www.fromage-beaufort.com/fr/products/gaec-les-glaciers'}]
     ]
   }
 };
