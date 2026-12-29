@@ -73,8 +73,8 @@ const rows=[
  ['fanes','Fanes','Per person per night · 2 nights with meals',160,2],
  ['food','Lunches, water & snacks','Per person per day · 5 days',34,5],
  ['lift','Cable car down','Per person · check summer price',30,1],
- ['start','Cortina to the lake','Per vehicle · published fare',200,0],
- ['finish','Pass to Cortina','Per vehicle · based on outbound fare',130,0],
+ ['start','Cortina to the lake','Per vehicle · published fare',240,0],
+ ['finish','Pass to Cortina','Per vehicle · based on outbound fare',160,0],
  ['bags','Bag transfers','Group total · enter your quote to include',0,0],
  ['guide','Guide or planning fee','Group total · optional',0,0]];
 const form=$('#costs'),field=id=>form.elements.namedItem(id),params=new URLSearchParams(location.search);
@@ -88,8 +88,21 @@ rows.forEach(([key,label,desc,price],i)=>{
 });
 const money=v=>v.toLocaleString('en-IE',{style:'currency',currency:'EUR',minimumFractionDigits:0,maximumFractionDigits:2});
 const val=key=>Math.round(Math.min(99999,Math.max(0,Number(field(key).value)||0))*100)/100;
+const defaultGroup=form.querySelector('[name=group] [selected]').value;
+function roomsFor(n){
+ if(n===1)return 'one single room';
+ if(n===4)return 'two private rooms for two';
+ return (n===2?'one room for two':Math.floor(n/2)+' rooms for two')+(n%2?' and one single':'');
+}
+function customBudget(){
+ const n=+field('group').value;
+ const parts=rows.map(([key,,,,multiplier])=>val(key)*(multiplier?n*multiplier:1));
+ return {n,parts,total:parts.reduce((a,b)=>a+b,0)};
+}
 function update(){
- const n=+field('group').value,parts=rows.map(([k,,,price,m])=>val(k)*(m?n*m:1)),total=parts.reduce((a,b)=>a+b,0);
+ const {n,parts,total}=customBudget();
+ all('[data-rooms]').forEach(el=>el.textContent=roomsFor(n));
+ $('#vehicle').textContent=n>2?'One minivan seats 3–7 and has a listed fare of €240 to the lake and €160 for the pass route.':'The car for 1–2 people has a listed fare of €200 to the lake and €130 for the pass route.';
  all('[data-pp]').forEach(el=>el.textContent=money(total/n));
  $('#items').innerHTML=[['Lodging & half-board',parts[0]+parts[1]],['Food on the trail',parts[2]],['Lift & vehicles',parts[3]+parts[4]+parts[5]],['Bags & guide',parts[6]+parts[7]]].map(([s,v])=>'<div>'+s+'<span>'+money(v/n)+'</span></div>').join('');
  $('#total').textContent=n+(n===1?' hiker':' hikers')+' · '+money(total)+' total';
@@ -101,7 +114,8 @@ form.onreset=()=>setTimeout(update,0);form.onsubmit=e=>e.preventDefault();update
 function tripLink(){
  if(document.body.classList.contains('alternative'))return location.href;
  const u=new URL(location.href);u.search='';u.hash=location.hash.startsWith('#day-')?location.hash:'';
- if(field('group').value!=='2')u.searchParams.set('group',field('group').value);
+ if(field('group').value!==defaultGroup)u.searchParams.set('group',field('group').value);
+ if(params.get('transfer')==='no')u.searchParams.set('transfer','no');
  rows.forEach(([key,,,price],i)=>{if(val(key)!==([4,5].includes(i)?taxi()[i-4]:price))u.searchParams.set(key,val(key))});
  return u.href;
 }
@@ -116,7 +130,7 @@ all('.share').forEach(b=>b.onclick=async()=>{
  if(navigator.share && matchMedia('(pointer:coarse)').matches){try{await navigator.share({title:document.title,url});return}catch(e){if(e.name==='AbortError')return}}
  copy(url,'Trip link');
 });
-$('#request').onclick=()=>copy('Hello, we are planning a five-day trek for '+field('group').value+' hiker(s) starting [date]. Could you quote for small overnight bags from Cortina to Rifugio Fodara Vedla on day 1, on to Rifugio Fanes via Pederü on day 3, and back to our Cortina hotel on day 5? Please confirm which legs you can cover, hut Jeep arrangements, weight limits, handoff times, who is responsible for each transfer and the total including taxes. Please quote passenger transfers to Lago di Braies and back from Passo Falzarego separately. Thank you!','Transfer inquiry');
+$('#request').onclick=()=>copy('Hello, we are planning a five-day trek for '+field('group').value+' people starting [date]. Could you quote for one small overnight bag per person from Cortina to Rifugio Fodara Vedla on day 1, on to Rifugio Fanes via Pederü on day 3, and back to our Cortina hotel on day 5? Please confirm which legs you can cover, hut Jeep arrangements, weight limits, handoff times, who is responsible for each transfer and the total including taxes. Please quote a vehicle for our entire party to Lago di Braies and back from Passo Falzarego separately. Thank you!','Transfer inquiry');
 $('#credits').innerHTML='<p>Photos from Wikimedia Commons, resized and converted to WebP. Each retains its linked license.</p>'+[
  ['Boathouse_on_a_mountain_lake_(Unsplash).jpg','Luca Bravo','CC0'],['Dolomiti_riflesse_nel_lago_di_Braies.jpg','Edoardo Dusina','4.0'],['Lago_di_Braies,_riflessi.jpg','Daniele Bonaldo','4.0'],['Fodara-03.jpg','Fischer.H','4.0'],['Rifugio_Fanes.jpg','Llorenzi','3.0'],['Alpe_di_Sennes.jpg','Llorenzi','3.0'],['Rifugio_Fanes_-_panoramio.jpg','holger mohaupt','3.0'],['Verso_il_rifugio_Lavarella.jpg','Yreen','4.0'],['Panorama_dal_rifugio_Lagazuoi.jpg','Stefo2212','4.0']
 ].map(([file,author,v])=>'<p><a href="https://commons.wikimedia.org/wiki/File:'+file+'">'+file.split('.')[0].replaceAll('_',' ')+'</a> · '+author+' · <a href="https://creativecommons.org/'+(v==='CC0'?'publicdomain/zero/1.0/':'licenses/by-sa/'+v+'/')+'">'+(v==='CC0'?v:'CC BY-SA '+v)+'</a></p>').join('')+'<p>Fonts and icons · <a href="assets/dm-sans-LICENSE.txt">DM Sans</a> · <a href="assets/source-serif-4-LICENSE.txt">Source Serif 4</a> · <a href="assets/icons-LICENSE.txt">Lucide</a></p>';

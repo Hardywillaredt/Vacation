@@ -110,3 +110,23 @@
 .comparison>a,.titles{font-size:10pt;padding:12px 0;gap:12px}
 .comparison strong{font-size:12pt}
 }
+.group-note{margin:16px 0 0;border-left:2px solid #b7613b;padding-left:15px;max-width:740px}
+.party-summary{display:flex;align-items:center;gap:26px;margin:26px 0 0;padding:18px 22px;background:var(--paper);border-radius:8px}
+.party-summary label{padding:0;border:0}
+.party-summary select{border-color:#a3b4a4;background:var(--sand);color:var(--pine);width:68px}
+.party-summary p{font-size:15px}
+.party-summary+.comparison{margin-top:15px}
+.comparison .group-price{color:var(--rust)}
+@media(min-width:821px),print{
+.comparison>a,.titles{grid-template-columns:1.25fr .88fr 1.07fr 1fr .84fr .9fr}
+}
+@media(max-width:1060px){
+.comparison>a,.titles{padding-inline:0;gap:12px}
+}
+@media screen and (max-width:820px){
+.party-summary{display:grid;gap:10px;padding:16px}
+.comparison>a{padding:16px}
+.comparison>a span:nth-child(4){grid-column:1/-1}
+.comparison>a span:nth-child(4) small{display:inline;margin-right:8px}
+.comparison>a span:nth-child(n+5){border-top:1px solid var(--rule);padding-top:8px}
+}

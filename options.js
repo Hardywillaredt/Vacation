@@ -27,10 +27,28 @@
   const link=(label,url)=>'<a href="'+url+'" target="_blank" rel="noopener noreferrer">'+label+icon('arrow-up-right')+'</a>';
   const trip=options[plan];
   const compare=!trip;
-  const customCost=$('[data-pp]').textContent;
-  const currentGroup=+field('group').value;
-  const groupParam=params.has('group')?currentGroup:null;
-  const count=groupParam || (plan==='guided'?6:2);
+  const {n:count,total}=customBudget();
+  const customCost=money(total/count);
+  const customTotal=money(total);
+  const withTransfer=params.get('transfer')!=='no';
+  // Keep the per-person fare, group estimate and comparison on the same pricing tier.
+  function quote(id,n,withBags){
+    const offer=options[id];
+    let rate=offer.rate, note='';
+    if(id==='guided'){
+      if(n<4)note='The guided trip requires at least four people.';
+      else if(n<6)rate=5500;
+    }else if(id==='comfort'){
+      if(n<2)note='The self-guided trip requires at least two people.';
+      else if(withBags && n>6)note='Ask the operator for the seven-person bag transfer price.';
+      else rate=withBags?({5:1315,6:1280}[n]||1355):1120;
+    }else if(n===1)note='Ask for the solo price including supplements.';
+    const prefix=id==='hotels'?'From ':'';
+    const format=value=>prefix+amount(value,offer.currency);
+    if(note)return {each:'Ask operator',total:n===1 && ['hotels','classic'].includes(id)?'Solo quote needed':'Check group size',note};
+    return {each:format(rate),total:format(rate*n),note:format(rate)+' each × '+n+' hikers. Before extras and any single-room charges.'};
+  }
+  const partyChoices=Array.from({length:7},(_,i)=>'<option '+(i+1===count?'selected':'')+'>'+(i+1)+'</option>').join('');
   const main=$('main');
   const share=$('header .share');
   const print=$('#print');
@@ -58,37 +76,51 @@
     ['footprints','Hiking',trip.walking+' days'],
     ['route','Distance',trip.distance],
     ['trending-up','Ascent',trip.climb],
-    ['wallet','Per person',trip.price]
+    ['wallet','Per person','<span id="fare"></span>']
   ]:[];
   function tabHref(id){return $('[data-plan="'+id+'"]').href}
   tabLinks(location.href);
 
   if(compare){
-    const base={label:'Custom trek',provider:'Independent',walking:5,distance:'~60 km',price:customCost,
-      basis:'Estimate · '+currentGroup+(currentGroup===1?' hiker':' hikers'),sleep:'4 hut nights · request en suite',bags:'Quote needed',style:'Self-guided'};
-    const entries=Object.entries({custom:base,...options});
+    const base={label:'Custom trek',provider:'Independent',walking:5,distance:'~60 km',sleep:'4 hut nights · request en suite',bags:val('bags')?'Quote entered':'Quote needed',style:'Self-guided'};
+    const entries=Object.entries({custom:base,...options}).map(([id,t])=>{
+      const q=id==='custom'?{each:customCost,total:customTotal}:quote(id,count,withTransfer);
+      const bags=id==='comfort'?(withTransfer?'Daily transfer':'Carry your gear'):t.bags;
+      return [id,{...t,...q,bags}];
+    });
     main.insertAdjacentHTML('beforeend',`
       <section id="itinerary" class="section wrap">
         <div class="kicker">Side by side</div><div class="heading"><h2>Which route fits?</h2></div>
         <p class="lead">The custom trek gives you five days of walking. The hotel trip fits three walks into the same five calendar days. For the closest match to a guided lodge walk with bags delivered, look at Customwalks if there are at least four of you.</p>
+        <div class="party-summary">
+          <label>Hikers<select id="compare-party">${partyChoices}</select></label>
+          <p>Plan for <b>${roomsFor(count)}</b>. Confirm dates, bed layouts and availability for the full group. Solo or single-room charges may apply.</p>
+        </div>
         <div class="comparison">
-          <div class="titles"><small>Trip</small><small>Walking days</small><small>Accommodation</small><small>Luggage</small><small>Per person</small></div>
+          <div class="titles"><small>Trip</small><small>Walking days</small><small>Accommodation</small><small>Luggage</small><small>Per person</small><small>For ${count} ${count===1?"hiker":"hikers"}</small></div>
           ${entries.map(([id,t])=>`
             <a href="${tabHref(id)}">
               <span><strong>${t.label} ${icon('arrow-up-right')}</strong><small>${t.provider}</small></span>
               <span><b>${t.walking} of ${t.stages?.length || 5} days</b><small>${t.distance}</small></span>
               <span>${t.sleep}<small>${t.style}</small></span>
               <span><small class="mobile-heading">Luggage</small>${t.bags}</span>
-              <span><b>${t.price}</b><small>${t.basis}</small></span>
+              <span><small class="mobile-heading">Per person</small><b>${t.each}</b>${id==='custom'?'<small>Estimate</small>':''}</span>
+              <span class="group-price"><small class="mobile-heading">For ${count} ${count===1?'hiker':'hikers'}</small><b>${t.total}</b>${id==='custom'?'<small>Estimate</small>':''}</span>
             </a>`).join('')}
         </div>
         <div id="budget">
           <h3>Compare the same costs</h3>
-          <p>The custom estimate reflects your calculator settings. It includes meals, transfers at the start and finish and a lift allowance. Bag transfers and guiding only count if you add a quote. Each operator fare uses its own inclusions and group size.</p>
-          <p>Altitude Montblanc also offers €1,120 per person if you carry your own gear. Customwalks charges €5,500 each for four or five and €5,200 for six or more. UTracks starts at US$1,890 for twin share and Alpinehikers lists US$4,590. Currencies are shown as published. Check dates before relying on a fare.</p>
+          <p>The custom estimate reflects your calculator settings. It includes meals, transfers at the start and finish and a lift allowance. Bag transfers and guiding only count if you add a quote. All five totals use the selected party size. Package fares assume shared rooms and exclude extra charges. Hotel prices are starting rates.</p>
+          <p>With four hikers, Altitude Montblanc costs €5,420 with daily luggage delivery or €4,480 if everyone carries their own gear. Customwalks charges €5,500 each for four or five and €5,200 for six or more. UTracks starts at US$1,890 for twin share and Alpinehikers lists US$4,590. Currencies are shown as published. Check dates before relying on a fare.</p>
           <div class="actions">${Object.values(options).map(t=>link(t.provider,t.url)).join('')}</div>
         </div>
       </section>`);
+    $('#compare-party').onchange=e=>{
+      const u=new URL(location.href);
+      u.searchParams.set('group',e.target.value);
+      u.hash='itinerary';
+      location.assign(u);
+    };
   }else{
     const stages=trip.stages.map(([name,km,up,hrs,bed,note],i)=>`
       <details id="day-${i+1}" class="stage">
@@ -109,6 +141,7 @@
         <div class="kicker">${trip.style} · ${trip.walking} walking days</div>
         <div class="heading"><h2>Day by day</h2></div>
         <p class="lead">${trip.dates}</p>
+        <p class="group-note" id="operator-rooms"></p>
         <div class="stage-head"><button id="expand">Expand all days</button><span>Distance &nbsp; / &nbsp; Ascent &nbsp; / &nbsp; Walking time</span></div>
         <div id="stages">${stages}</div>
         <p class="fine">Approximate moving times and climbs. Ranges cover different route choices. The operator’s final route notes and local conditions determine each day’s walk.</p>
@@ -123,8 +156,8 @@
         <div class="columns">
           <div><h2>Trip cost</h2><p>${trip.pricing}</p><p>${trip.extras}</p><div class="actions">${link('Check dates & fares',trip.url)}</div></div>
           <div class="receipt"><small>Base fare for your group</small>
-            <label>Hikers<select id="party">${Array.from({length:7},(_,i)=>'<option '+(i+1===count?'selected':'')+'>'+(i+1)+'</option>').join('')}</select></label>
-            ${plan==='comfort'?'<label><span>Daily bag transfer</span><input type="checkbox" id="transfer" '+(params.get('transfer')==='no'?'':'checked')+'></label>':''}
+            <label>Hikers<select id="party">${partyChoices}</select></label>
+            ${plan==='comfort'?'<label><span>Daily bag transfer</span><input type="checkbox" id="transfer" '+(withTransfer?'checked':'')+'></label>':''}
             <output id="estimate" aria-live="polite"></output><p id="basis"></p>
             <button class="share">${icon('share')}Share trip</button>
           </div>
@@ -148,22 +181,19 @@
     addEventListener('afterprint',()=>stagesList.forEach((el,i)=>el.open=before[i]));
     function price(sync){
       const n=+$('#party').value,withBags=$('#transfer')?.checked;
-      let rate=trip.rate, note='';
-      if(plan==='guided'){
-        if(n<4)note='The guided trip requires at least four people.';
-        else if(n<6)rate=5500;
-      }else if(plan==='comfort'){
-        if(n<2)note='The self-guided trip requires at least two people.';
-        else if(withBags && n>6)note='Ask the operator for the seven-person bag transfer price.';
-        else rate=withBags?({5:1315,6:1280}[n]||1355):1120;
-      }else if(n===1)note='Ask for the solo price including supplements.';
-      $('#estimate').textContent=note?(n===1 && ['hotels','classic'].includes(plan)?'Solo quote needed':'Check group size'):(plan==='hotels'?'From ':'')+amount(rate*n,trip.currency);
-      $('#basis').textContent=note || amount(rate,trip.currency)+' each × '+n+' hikers. Before extras and any single-room charges.';
+      const fare=quote(plan,n,withBags);
+      $('#estimate').textContent=fare.total;
+      $('#basis').textContent=fare.note;
+      $('#fare').textContent=fare.each;
+      $('#operator-rooms').textContent=n===1?'Ask about a single room and solo pricing.':
+        'For '+n+' hikers, request '+roomsFor(n)+' at every stop. Confirm availability and bed layouts before paying a deposit.';
       if(sync){
         const u=new URL(location.href);
         u.searchParams.set('group',n);
-        if(plan==='comfort'&&!withBags)u.searchParams.set('transfer','no');
-        else u.searchParams.delete('transfer');
+        if(plan==='comfort'){
+          if(withBags)u.searchParams.delete('transfer');
+          else u.searchParams.set('transfer','no');
+        }
         history.replaceState(null,'',u);
         tabLinks(u);
       }
@@ -179,4 +209,3 @@
   switcher.textContent='↑ All trip options';
   $('main').append(switcher);
 })();
-
