@@ -173,3 +173,19 @@ li{padding-bottom:10px}li b{font-size:11pt}
 label,.receipt #items div,input,select{padding:3px}.fine,.desc{font-size:9pt}
 details::details-content{display:block;content-visibility:visible}details p{display:block}
 }
+.paperlist{display:none}
+.nextDay{margin-top:24px;padding:12px 20px;border-radius:30px;background:var(--pine);color:#fff;font-size:14px}
+.nextDay:hover{color:white;background:#325f52}
+@media print{
+.nextDay{display:none}
+#scenery{display:block!important;position:static;height:73mm}
+.intro{margin-top:7mm}
+.paperlist{display:block;margin-top:6mm}
+.paperlist>div{display:grid;grid-template-columns:3fr 1fr 1fr .65fr;padding:3mm 0;border-bottom:1px solid var(--rule)}
+#logistics{line-height:1.37}
+#logistics p{margin:7px 0}
+#logistics summary{padding:9px 0}
+#logistics .columns{margin:16px 0}
+#logistics h3{margin-top:12px}
+#logistics details{margin-top:10px}
+}

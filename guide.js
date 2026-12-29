@@ -22,7 +22,7 @@ const hikes = [
  ['Morning · Switchbacks to Pederü','Descend about 435 m on the winding track to Pederü. Poles help on the steep bends. Pause for coffee or strudel and check the luggage handoff if arranged.'],
  ['Lunch · Lé Vërt and Lavarella','Climb out of the valley among pale rocks and mountain pines to the pastures of Fanes. Detour to the green lake, Lé Vërt, and stop at Rifugio Lavarella for lunch. The hut brews its own beer.'],
  ['Afternoon · Settle in at Fanes','It’s about 15 minutes from Lavarella to Rifugio Fanes. Check in from 2 pm, confirm dinner and order a packed lunch for tomorrow. Spend the rest of the afternoon by the streams or on the terrace.']],
- links:[['Hike recording','https://www.wikiloc.com/hiking-trails/av-1-etapa-2-277531538'],['Hut traverse · Day 5',custom],['Lavarella brewery','https://lavarella.it/it/microbirrificio']]},
+ links:[['Route · Day 2','https://altavia-1.com/tours/alta-via-1'],['Hut traverse · Day 5',custom],['Lavarella brewery','https://lavarella.it/it/microbirrificio']]},
  {to:'Ju dla Crusc & the Fanes plateau',place:'Fanes',image:'stream',caption:'Streams and pasture near Rifugio Fanes',km:'14',up:'800',hours:'5½–6',grade:'Moderate to challenging',
  stops:[
  ['Morning · Limestone country','Take a picnic and a daypack. Walk west across the high pastures as grass gives way to pale limestone. Climb toward Ju dla Crusc (2,612 m) for sweeping views across Alta Badia.'],
@@ -35,7 +35,7 @@ const hikes = [
  ['Midday · Forcella del Lago','The notch at about 2,486 m frames the lake far below. The steep, loose switchbacks down the gully are the most demanding footing of the trip. Pause for a picnic near Lago di Lagazuoi.'],
  ['Afternoon · Lagazuoi terrace','Climb through bare limestone and remnants of First World War defenses. Aim to reach the terrace at 2,752 m at least an hour before the last lift. Ride down to Passo Falzarego for a prearranged transfer to Cortina.'],
  ['Lower option · Capanna Alpina','For a gentler finish of roughly four hours, stay on trail 11 through Gran Fanes to Col de Locia and descend to Capanna Alpina. This avoids the gully and final climb. Change the pickup location and replace the lift and taxi amounts in the budget.']],
- links:[['Lagazuoi walk · Day 7',custom],['Descent photos · Day 3','https://inafarawayland.com/alta-via-one-guide-part-two/'],['Lower exit via trail 11','https://www.dolomitisuperski.com/it/outdooractive/Escursione-dal-Pederu-alla-Capanna-Alpina']]}
+ links:[['Lagazuoi walk · Day 7',custom],['Descent photos · Day 3','https://inafarawayland.com/alta-via-one-guide-part-two/'],['Lower exit · reverse direction','https://www.moonhoneytravel.com/capanna-alpina-rifugio-fanes-lavarella-hike-dolomites-italy/']]}
 ];
 hikes.forEach((d,i)=>{
  const num='0'+(i+1);
@@ -122,3 +122,20 @@ $('#credits').innerHTML='<p>Photos from Wikimedia Commons, resized and converted
 all('a[href^="https://"]').forEach(a=>{a.target='_blank';a.rel='noopener noreferrer'});
 all('.actions a,.out[href]').forEach(a=>a.insertAdjacentHTML('beforeend',icon('arrow-up-right')));
 
+
+const list = document.createElement('div');
+list.className='paperlist';
+hikes.forEach((d,i)=>{
+ const step=document.createElement('button');
+ step.className='nextDay';
+ step.innerHTML=(i===4?'Explore the lodges':'Next hike · Day '+(i+2))+icon('arrow-right');
+ step.onclick=()=>{
+   if(i===4){location.hash='lodges';return}
+   all('#days button')[i+1].click();
+   $('#days').scrollIntoView({block:'start'});
+   all('#days button')[i+1].focus({preventScroll:true});
+ };
+ all('#hikes article')[i].append(step);
+ list.insertAdjacentHTML('beforeend','<div><b>0'+(i+1)+' &nbsp; '+d.to+'</b><span>'+d.km+' km</span><span>+'+d.up+' m</span><span>'+d.hours+' h</span></div>');
+});
+$('.planner').before(list);
